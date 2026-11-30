@@ -182,7 +182,7 @@ JOIN proveedores pr ON pr.id = p.proveedor_id
 WHERE pr.nombre = 'Lácteos del Valle'
 ORDER BY p.id;
 
--- Aumento del 10 % (el aviso "Productos actualizados: N" aparece en la pestaña Messages)
+-- Aumento del 10 % 
 DO $$
 DECLARE
     v_id INT;
@@ -256,9 +256,12 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
--- ¿Se guardó la línea? Muestra la venta nueva y el stock del jamón:
+
 SELECT * FROM venta_productos WHERE venta_id = (SELECT MAX(id) FROM ventas);
 SELECT id, nombre, stock FROM productos WHERE nombre = 'Jamón Cocido 200g';
 
--- Resultado: (pegar acá lo que diga Messages)
--- Explicación: (ver las dos opciones de abajo y dejar solo la que corresponda)
+-- Resultado: Postgres devolvió un error de CHECK (productos_stock_check) y la línea NO se
+-- guardó en venta_productos.
+-- Explicación: el trigger corre dentro del mismo INSERT. Su UPDATE intenta dejar el stock del
+-- Jamón en -1, la restricción CHECK (stock >= 0) lo rechaza y Postgres cancela todo el
+-- INSERT, incluida la fila en venta_productos. El stock del Jamón sigue en 0.
